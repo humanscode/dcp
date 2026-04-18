@@ -1,0 +1,70 @@
+# GitHub Action: DCP Encrypt Secrets
+# Add to your repo: .github/workflows/dcp-encrypt.yml
+#
+# Encrypts sensitive files/env vars before deploy using DCP Protocol.
+# Requires: DCP_API_KEY and DCP_MASTER_KEY in GitHub Secrets.
+
+name: DCP Encrypt & Deploy
+
+on:
+  push:
+    branches: [main]
+
+env:
+  DCP_URL: https://dcprotocol.link
+
+jobs:
+  encrypt-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install DCP SDK
+        run: npm install @humanscode/dcp-sdk
+
+      - name: Encrypt sensitive config
+        env:
+          DCP_API_KEY: ${{ secrets.DCP_API_KEY }}
+          DCP_MASTER_KEY: ${{ secrets.DCP_MASTER_KEY }}
+        run: |
+          node -e "
+            const { DCP } = require('@humanscode/dcp-sdk');
+            const fs = require('fs');
+
+            const dcp = new DCP({
+              apiUrl: process.env.DCP_URL || 'https://dcprotocol.link',
+              apiKey: process.env.DCP_API_KEY,
+              masterKey: process.env.DCP_MASTER_KEY,
+            });
+
+            (async () => {
+              // Encrypt and store deployment config
+              const config = JSON.parse(fs.readFileSync('config/production.json', 'utf-8'));
+              const result = await dcp.store({
+                collection: 'deploy_configs',
+                id: 'production-' + new Date().toISOString().slice(0,10),
+                data: config,
+              });
+              console.log('Encrypted config stored:', result.id);
+
+              // Encrypt env vars for audit
+              await dcp.store({
+                collection: 'deploy_audit',
+                data: {
+                  commit: process.env.GITHUB_SHA,
+                  branch: process.env.GITHUB_REF,
+                  actor: process.env.GITHUB_ACTOR,
+                  timestamp: new Date().toISOString(),
+                },
+              });
+              console.log('Deploy audit recorded');
+            })();
+          "
+
+      - name: Deploy (your deploy step here)
+        run: echo "Deploy to production..."

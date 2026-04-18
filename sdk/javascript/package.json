@@ -1,0 +1,17 @@
+{
+  "name": "@humanscode/dcp-sdk",
+  "version": "1.1.0",
+  "description": "DCP — 9-layer zero-knowledge encryption SDK",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "keywords": ["encryption","zero-knowledge","aes-256-gcm","dcp","e2ee"],
+  "author": "D.N.A Ecosystem",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}

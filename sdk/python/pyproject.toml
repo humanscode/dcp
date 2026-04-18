@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dcp-protocol-sdk"
+version = "1.0.0"
+description = "DCP Protocol SDK — 9-layer zero-knowledge AES-256-GCM encryption"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.8"
+dependencies = ["cryptography>=41.0.0", "requests>=2.28.0"]
+keywords = ["encryption", "aes-256-gcm", "zero-knowledge", "cryptography", "dcp"]
+authors = [{name = "D.N.A Ecosystem", email = "support@dcprotocol.link"}]

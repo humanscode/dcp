@@ -1,0 +1,44 @@
+# GitHub Action: DCP Encrypt with Python
+name: DCP Encrypt (Python)
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  encrypt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install DCP SDK
+        run: pip install dcp-protocol-sdk
+
+      - name: Encrypt and store
+        env:
+          DCP_API_KEY: ${{ secrets.DCP_API_KEY }}
+          DCP_MASTER_KEY: ${{ secrets.DCP_MASTER_KEY }}
+        run: |
+          python3 -c "
+          import os, json
+          from dcp_sdk import DCP
+
+          dcp = DCP(
+              api_url='https://dcprotocol.link',
+              api_key=os.environ['DCP_API_KEY'],
+              master_key=os.environ['DCP_MASTER_KEY'],
+          )
+
+          result = dcp.store('ci_audit', {
+              'commit': os.environ.get('GITHUB_SHA', 'unknown'),
+              'branch': os.environ.get('GITHUB_REF', 'unknown'),
+              'actor': os.environ.get('GITHUB_ACTOR', 'unknown'),
+              'timestamp': __import__('datetime').datetime.utcnow().isoformat(),
+          })
+          print(f'Stored: {result[\"id\"]}')
+          "
